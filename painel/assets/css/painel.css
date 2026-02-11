@@ -52,42 +52,77 @@ body{
     padding:25px;
 }
 
+/* AREA DO CHAT */
 .chat-box{
     background:#020617;
     padding:20px;
-    border-radius:12px;
-    max-height:500px;
+    border-radius:14px;
+    height:60vh;
     overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
 }
 
+/* SCROLL BONITO */
+.chat-box::-webkit-scrollbar{
+    width:8px;
+}
+.chat-box::-webkit-scrollbar-thumb{
+    background:#1f2937;
+    border-radius:10px;
+}
+
+/* MENSAGEM */
 .msg{
     display:flex;
-    margin-bottom:12px;
+    width:100%;
 }
 
-.msg.atendente{
-    justify-content:flex-end;
-}
-
+/* LADO CLIENTE */
 .msg.cliente{
     justify-content:flex-start;
 }
 
+/* LADO ATENDENTE */
+.msg.atendente{
+    justify-content:flex-end;
+}
+
+/* SISTEMA (futuro) */
+.msg.sistema{
+    justify-content:center;
+}
+
+/* BOLHA PADRAO */
 .bubble{
-    max-width:60%;
+    position:relative;
+    max-width:65%;
     padding:12px 14px;
-    border-radius:14px;
+    border-radius:16px;
+    font-size:14px;
+    line-height:1.4;
+    word-break:break-word;
     background:#1f2937;
 }
 
+/* BOLHA ATENDENTE */
 .msg.atendente .bubble{
     background:linear-gradient(135deg,var(--cor-primaria),var(--cor-secundaria));
     color:white;
 }
 
-.time{
-    font-size:11px;
+/* BOLHA SISTEMA */
+.msg.sistema .bubble{
+    background:#111827;
+    font-size:12px;
     opacity:.7;
-    margin-top:6px;
 }
 
+/* HORARIO */
+.time{
+    font-size:10px;
+    opacity:.7;
+    margin-top:6px;
+    text-align:right;
+}

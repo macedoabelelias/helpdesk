@@ -82,6 +82,8 @@ $chamados_recentes = ultimosChamados($pdo);
         </div>
 
     </div>
+    <br>
+    <a href="<?= PAINEL_URL ?>novo_chamado.php" class="btn btn-primary">Novo Chamado</a>
 
     <div class="card mt-4 shadow">
     <div class="card-header bg-dark text-white">
@@ -136,6 +138,9 @@ $chamados_recentes = ultimosChamados($pdo);
                         <?= date('d/m/Y H:i', strtotime($c['criado_em'])) ?>
                     </td>
                 </tr>
+                
+
+
 
             <?php endforeach; ?>
 

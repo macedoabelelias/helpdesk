@@ -48,20 +48,10 @@ if(!$chamado){
         </div>
     </div>
 
-    <div class="chat-box">
+    <div class="chat-box" id="chat-box">
+    <!-- mensagens carregadas via ajax -->
+</div>
 
-        <?php foreach($mensagens as $m): ?>
-            <div class="msg <?= $m['tipo'] ?>">
-                <div class="bubble">
-                    <?= nl2br(htmlspecialchars($m['mensagem'])) ?>
-                    <div class="time">
-                        <?= date('d/m H:i', strtotime($m['criado_em'])) ?>
-                    </div>
-                </div>
-            </div>
-        <?php endforeach; ?>
-
-    </div>
 
     <form method="post" action="acoes/responder.php" class="mt-3">
         <input type="hidden" name="id_chamado" value="<?= $chamado['id'] ?>">
@@ -73,5 +63,89 @@ if(!$chamado){
     </form>
 
 </div>
+
+<script>
+const chamadoId = <?= $chamado['id'] ?>;
+const chatBox = document.getElementById("chat-box");
+
+let ultimaQtd = 0;
+let primeiraCarga = true;
+
+const audio = new Audio('../assets/sounds/notify.mp3');
+
+async function carregarMensagens(){
+    const resp = await fetch("ajax/mensagens.php?id="+chamadoId);
+    const html = await resp.text();
+
+    const temp = document.createElement('div');
+    temp.innerHTML = html;
+
+    const qtdAtual = temp.children.length;
+
+    // chegou mensagem nova
+    if(!primeiraCarga && qtdAtual > ultimaQtd){
+        audio.play();
+    }
+
+    primeiraCarga = false;
+    ultimaQtd = qtdAtual;
+
+    const scrollBottom = chatBox.scrollTop + chatBox.clientHeight >= chatBox.scrollHeight - 50;
+
+    chatBox.innerHTML = html;
+
+    if(scrollBottom){
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+}
+
+carregarMensagens();
+setInterval(carregarMensagens, 3000);
+</script>
+
+<script>
+let ultimaMensagem = "<?= end($mensagens)['criado_em'] ?? '1970-01-01 00:00:00' ?>";
+
+setInterval(() => {
+
+    fetch(`${BASE_URL}ajax/atualizar_chat.php?id=<?= $chamado['id'] ?>&ultima=${ultimaMensagem}`)
+
+    .then(r => r.json())
+    .then(dados => {
+
+        if(dados.length === 0) return;
+
+        let chat = document.querySelector('.chat-box');
+
+        dados.forEach(m => {
+
+            let div = document.createElement('div');
+            div.className = 'msg ' + m.tipo;
+
+            div.innerHTML = `
+                <div class="bubble">
+                    ${m.mensagem.replace(/\n/g,'<br>')}
+                    <div class="time">
+                        ${new Date(m.criado_em).toLocaleString('pt-BR')}
+                    </div>
+                </div>
+            `;
+
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+
+            ultimaMensagem = m.criado_em;
+        });
+
+    });
+
+}, 2000);
+</script>
+
+<script>
+const BASE_URL = "<?= BASE_URL ?>";
+</script>
+<script src="assets/js/painel.js"></script> 
+
 </body>
 </html>

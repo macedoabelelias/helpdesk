@@ -1,19 +1,19 @@
 <?php
-require_once '../conexao.php';
-require_once '../auth.php';
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/../conexao.php';
 
-$chamado_id = $_POST['chamado_id'];
-$mensagem = $_POST['mensagem'];
-$usuario_id = $_SESSION['usuario_id'];
+$chamado_id = (int) $_POST['chamado_id'];
+$mensagem   = trim($_POST['mensagem']);
+
+if ($mensagem == '') {
+    header("Location: ver_chamado.php?id=".$chamado_id);
+    exit;
+}
 
 $stmt = $pdo->prepare("
-    INSERT INTO respostas (chamado_id, usuario_id, mensagem)
+    INSERT INTO mensagens_chamado (chamado_id, usuario_id, mensagem)
     VALUES (?, ?, ?)
 ");
 $stmt->execute([$chamado_id, $usuario_id, $mensagem]);
-
-// muda status automaticamente
-$pdo->prepare("UPDATE chamados SET status='Em atendimento' WHERE id=?")
-    ->execute([$chamado_id]);
 
 header("Location: ver_chamado.php?id=".$chamado_id);

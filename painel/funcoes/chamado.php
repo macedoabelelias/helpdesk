@@ -35,3 +35,23 @@ function listarMensagens($pdo, $id){
 
     return $stmt->fetchAll();
 }
+
+function buscarNovasMensagens($pdo, $id_chamado, $ultima_data){
+
+    $sql = "SELECT m.*, 
+                   CASE WHEN u.tipo = 'admin' THEN 'atendente' ELSE 'cliente' END as tipo
+            FROM mensagens m
+            JOIN usuarios u ON u.id = m.id_usuario
+            WHERE m.id_chamado = :id
+            AND m.criado_em > :ultima
+            ORDER BY m.id ASC";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([
+        ':id' => $id_chamado,
+        ':ultima' => $ultima_data
+    ]);
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+

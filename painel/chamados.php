@@ -26,7 +26,7 @@ $lista = listarChamados($pdo, $filtro);
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h4>Fila de Atendimento</h4>
-    <a href="novo_chamado.php" class="btn btn-primary">
+    <a href="<?= PAINEL_URL ?>novo_chamado.php" class="btn btn-primary">
         <i class="bi bi-plus-lg"></i> Novo Chamado
     </a>
 </div>
@@ -57,8 +57,25 @@ $lista = listarChamados($pdo, $filtro);
 
 <tbody>
 
-<?php foreach($lista as $c): ?>
-<tr onclick="window.location='chamado.php?id=<?= $c['id'] ?>'" style="cursor:pointer">
+<?php foreach($lista as $c): 
+
+$destacar = '';
+if($c['status'] != 'fechado' && $c['ultimo_autor'] != $_SESSION['id']){
+    $destacar = 'table-warning';
+}
+
+?>
+<tr 
+onclick="window.location='chamado.php?id=<?= $c['id'] ?>'" 
+style="cursor:pointer"
+class="<?= $destacar ?>">
+
+<tr 
+onclick="window.location='chamado.php?id=<?= $c['id'] ?>'" 
+style="cursor:pointer"
+class="<?= $c['ultimo_autor'] != $_SESSION['id'] && $c['status'] != 'fechado' ? 'table-warning' : '' ?>">
+
+
 
 <td>#<?= $c['id'] ?></td>
 <td><?= htmlspecialchars($c['titulo']) ?></td>
