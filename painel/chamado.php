@@ -1,10 +1,13 @@
 <?php
 require_once 'includes/auth.php';
+
+$id = (int)($_GET['id'] ?? 0);
+
 require_once 'funcoes/chamado.php';
 require_once 'funcoes/atendimento.php';
 
 
-$id = (int)($_GET['id'] ?? 0);
+
 
 if($id <= 0){
     die("Chamado inválido");
@@ -47,10 +50,52 @@ if(!$chamado){
             </small>
         </div>
     </div>
-
-    <div class="chat-box" id="chat-box">
-    <!-- mensagens carregadas via ajax -->
 </div>
+
+    <?php foreach($mensagens as $msg): 
+        $eu = ($msg['usuario_id'] == $usuario_id);
+    ?>
+    <?php endforeach; ?>
+
+
+<div class="chat-container">
+    <div class="chat-box" id="chatBox">
+
+        <?php if(!empty($mensagens)): ?>
+
+            <?php foreach($mensagens as $msg): 
+                $eu = ($msg['usuario_id'] == $usuario_id);
+            ?>
+
+                <div class="msg <?= $eu ? 'me' : 'other' ?>">
+
+                    <div class="bubble">
+
+                        <?php if(!$eu && !empty($msg['nome'])): ?>
+                            <div class="name">
+                                <?= htmlspecialchars($msg['nome']) ?>
+                            </div>
+                        <?php endif; ?>
+
+                        <div class="text">
+                            <?= nl2br(htmlspecialchars($msg['mensagem'])) ?>
+                        </div>
+
+                        <div class="time">
+                            <?= date('H:i', strtotime($msg['data_envio'])) ?>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            <?php endforeach; ?>
+
+        <?php endif; ?>
+
+    </div>
+</div>
+
 
 
     <form method="post" action="acoes/responder.php" class="mt-3">
@@ -62,7 +107,7 @@ if(!$chamado){
         </div>
     </form>
 
-</div>
+
 
 <script>
 const chamadoId = <?= $chamado['id'] ?>;
@@ -145,7 +190,15 @@ setInterval(() => {
 <script>
 const BASE_URL = "<?= BASE_URL ?>";
 </script>
+
 <script src="assets/js/painel.js"></script> 
 
+<script>
+const chat = document.getElementById("chatBox");
+if(chat){
+    chat.scrollTop = chat.scrollHeight;
+}
+</script>
+
 </body>
-</html>
+</html>           

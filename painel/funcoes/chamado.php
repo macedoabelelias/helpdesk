@@ -19,22 +19,25 @@ function buscarChamado($pdo, $id){
 function listarMensagens($pdo, $id){
 
     $sql = "
-    SELECT *,
-    CASE
-        WHEN id_usuario IS NOT NULL THEN 'atendente'
-        ELSE 'cliente'
-    END tipo
-    FROM mensagens
-    WHERE id_chamado = :id
-    ORDER BY id ASC
+    SELECT 
+        m.id,
+        m.id_usuario AS usuario_id,
+        m.mensagem,
+        m.criado_em AS data_envio,
+        u.nome
+    FROM mensagens m
+    LEFT JOIN usuarios u ON u.id = m.id_usuario
+    WHERE m.id_chamado = :id
+    ORDER BY m.id ASC
     ";
 
     $stmt = $pdo->prepare($sql);
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
 
-    return $stmt->fetchAll();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
+
 
 function buscarNovasMensagens($pdo, $id_chamado, $ultima_data){
 
